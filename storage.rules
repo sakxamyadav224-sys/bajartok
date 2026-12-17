@@ -1,0 +1,24 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    function isOwner() {
+      return request.auth != null &&
+        firestore.exists(/databases/(default)/documents/admins/$(request.auth.uid));
+    }
+    // Product videos, product photos and shop-front photos: public to view, only the seller uploads.
+    match /uploads/{uid}/{file} {
+      allow read: if true;
+      allow create: if request.auth != null && request.auth.uid == uid
+        && request.resource.size < 35 * 1024 * 1024
+        && (request.resource.contentType.matches('image/.*') || request.resource.contentType.matches('video/.*'));
+      allow delete: if request.auth != null && (request.auth.uid == uid || isOwner());
+    }
+    // PAN / registration documents: only the seller and the owner can open them.
+    match /private/{uid}/{file} {
+      allow read: if request.auth != null && (request.auth.uid == uid || isOwner());
+      allow create: if request.auth != null && request.auth.uid == uid
+        && request.resource.size < 15 * 1024 * 1024
+        && request.resource.contentType.matches('image/.*');
+    }
+  }
+}

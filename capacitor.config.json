@@ -1,0 +1,17 @@
+{
+  "appId": "np.bajartok.app",
+  "appName": "Bajar-Tok",
+  "webDir": "dist",
+  "android": {
+    "allowMixedContent": false
+  },
+  "plugins": {
+    "FirebaseAuthentication": {
+      "skipNativeAuth": true,
+      "providers": [
+        "google.com",
+        "phone"
+      ]
+    }
+  }
+}

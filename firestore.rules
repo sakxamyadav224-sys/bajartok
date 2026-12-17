@@ -1,0 +1,42 @@
+rules_version = '2';
+// Who may read and write what. These match the rules of the Bajar-Tok prototype on Claude.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function me(id) { return signedIn() && request.auth.uid == id; }
+    // The app owner (you) is anyone with a document in /admins/{uid}. Create it by hand in the Firebase console.
+    function isOwner() { return signedIn() && exists(/databases/$(database)/documents/admins/$(request.auth.uid)); }
+
+    // Each shop record (profile + products + answers): everyone can read, only that seller or the owner can change.
+    match /shops/{id} {
+      allow read: if true;
+      allow write: if (me(id) && (!('items' in request.resource.data) || request.resource.data.items.size() <= 200)) || isOwner();
+    }
+    // Verified badge, boosts and hidden posts: only the owner can change these.
+    match /badges/{id} {
+      allow read: if true;
+      allow write: if isOwner();
+    }
+    // One record per person; everyone reads (for counts), each person writes only their own.
+    match /likes/{id}   { allow read: if true; allow write: if me(id) || isOwner(); }
+    match /views/{id}   { allow read: if true; allow write: if me(id) || isOwner(); }
+    match /taps/{id}    { allow read: if true; allow write: if me(id) || isOwner(); }
+    match /visits/{id}  { allow read: if true; allow write: if me(id) || isOwner(); }
+    match /reviews/{id} { allow read: if true; allow write: if me(id) || isOwner(); }
+    match /qa/{id}      { allow read: if true; allow write: if me(id) || isOwner(); }
+
+    // Private: a person sees only their own; the owner sees all.
+    match /reports/{id} { allow read, write: if me(id) || isOwner(); }
+    match /verify/{id}  { allow read, write: if me(id) || isOwner(); }
+
+    // PAN / registration document photos (small JPEGs): only that seller and the owner.
+    match /privateFiles/{uid}/files/{file} {
+      allow read: if me(uid) || isOwner();
+      allow create: if me(uid) && request.resource.data.data is string && request.resource.data.data.size() < 1000000;
+      allow delete: if me(uid) || isOwner();
+    }
+    match /admins/{id}  { allow read: if me(id); allow write: if false; }
+    match /data/users/{uid}/{rest=**} { allow read, write: if me(uid); }
+    // aiUsage and anything else: server only.
+  }
+}
