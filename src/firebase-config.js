@@ -5,18 +5,18 @@
 // 1) Firebase (Spark free plan): Project settings → Your apps → Web app → Config.
 //    These values are not secret; security comes from firestore.rules.
 export const firebaseConfig = {
-  apiKey: "PASTE_API_KEY",
-  authDomain: "PASTE_PROJECT_ID.firebaseapp.com",
-  projectId: "PASTE_PROJECT_ID",
-  storageBucket: "PASTE_PROJECT_ID.firebasestorage.app",
-  messagingSenderId: "PASTE_SENDER_ID",
-  appId: "PASTE_APP_ID",
+  apiKey: "AIzaSyBPCWs2NUXnCPPdzyFVhEEjjdQ8MVmMNmE",
+  authDomain: "bajartok.firebaseapp.com",
+  projectId: "bajartok",
+  storageBucket: "bajartok.firebasestorage.app",
+  messagingSenderId: "42639548720",
+  appId: "1:42639548720:web:6a688469f155cf213268f5",
 };
 
 // 2) Cloudinary (free plan, no card): stores product photos and videos.
 //    Dashboard → "Cloud name"; Settings → Upload → Upload presets → your UNSIGNED preset name.
 export const CLOUDINARY = {
-  cloudName: "PASTE_CLOUD_NAME",
+  cloudName: "usbqda3c",
   uploadPreset: "bajartok_unsigned",
 };
 
