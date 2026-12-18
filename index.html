@@ -451,7 +451,12 @@ body.noauth #profForm,body.noauth #profCard,body.noauth #proofBox,body.noauth #q
 .authcard button{height:50px;border:0;border-radius:12px;background:var(--gold);color:#1d0d10;font-weight:800;font-size:17px}
 .authline{display:flex;gap:8px;align-items:center;justify-content:space-between;font-size:14px;color:var(--mute);margin-bottom:10px}
 .authline button{border:1px solid var(--line);background:var(--card);border-radius:10px;height:36px;padding:0 12px;font-weight:700}
-#app{padding-top:env(safe-area-inset-top)}
+/* Keep the app clear of the phone's status bar (top) and button/gesture bar (bottom) */
+:root{--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px)}
+.view{top:var(--sat)!important;bottom:calc(64px + var(--sab))!important}
+#nav{height:calc(64px + var(--sab))!important;padding-bottom:var(--sab)}
+#sheet{bottom:var(--sab)!important}
+#toast{bottom:calc(80px + var(--sab))!important}
 #toast{position:absolute;left:50%;bottom:80px;transform:translateX(-50%);background:#111;color:#fff;padding:10px 16px;border-radius:20px;z-index:20;opacity:0;transition:opacity .2s;pointer-events:none;font-size:15px;white-space:nowrap}
 #toast.on{opacity:1}
 </style>
